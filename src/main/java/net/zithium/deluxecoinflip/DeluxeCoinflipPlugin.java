@@ -17,6 +17,7 @@ import net.zithium.deluxecoinflip.economy.EconomyManager;
 import net.zithium.deluxecoinflip.economy.provider.EconomyProvider;
 import net.zithium.deluxecoinflip.game.CoinflipGame;
 import net.zithium.deluxecoinflip.game.GameManager;
+import net.zithium.deluxecoinflip.hook.EcoTrackerHook;
 import net.zithium.deluxecoinflip.hook.PlaceholderAPIHook;
 import net.zithium.deluxecoinflip.listener.PlayerChatListener;
 import net.zithium.deluxecoinflip.listener.PlayerListener;
@@ -114,7 +115,7 @@ public class DeluxeCoinflipPlugin extends JavaPlugin implements DeluxeCoinflipAP
         }
 
         orphaned.forEach((uuid, game) ->
-                payoutManager.escrow(Bukkit.getOfflinePlayer(uuid), game.getAmount(), game.getProvider()));
+                payoutManager.escrow(Bukkit.getOfflinePlayer(uuid), game.getAmount(), game.getProvider(), EcoTrackerHook.REFUND));
         storageManager.getStorageHandler().dropGamesTable();
 
         getLogger().info("Refunded " + orphaned.size()
@@ -158,7 +159,7 @@ public class DeluxeCoinflipPlugin extends JavaPlugin implements DeluxeCoinflipAP
                     // Recorded rather than deposited. This runs during shutdown, where a
                     // balance write may be discarded by the player-data sync, and it now also
                     // covers offline creators, whose refund was previously skipped entirely.
-                    payoutManager.escrow(Bukkit.getOfflinePlayer(uuid), coinflipGame.getAmount(), coinflipGame.getProvider());
+                    payoutManager.escrow(Bukkit.getOfflinePlayer(uuid), coinflipGame.getAmount(), coinflipGame.getProvider(), EcoTrackerHook.REFUND);
                 }
                 gamesToRemove.add(uuid);
                 storageManager.getStorageHandler().deleteCoinfip(uuid);

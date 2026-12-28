@@ -9,6 +9,7 @@ import net.zithium.deluxecoinflip.config.ConfigType;
 import net.zithium.deluxecoinflip.config.Messages;
 import net.zithium.deluxecoinflip.economy.EconomyManager;
 import net.zithium.deluxecoinflip.game.CoinflipGame;
+import net.zithium.deluxecoinflip.hook.EcoTrackerHook;
 import net.zithium.deluxecoinflip.storage.PlayerData;
 import net.zithium.deluxecoinflip.storage.StorageManager;
 import net.zithium.deluxecoinflip.utility.ItemStackBuilder;
@@ -75,7 +76,7 @@ public class CoinflipGUI implements Listener {
         // been withdrawn and the game row has already been deleted by the caller, so from
         // here until the deposit the money exists nowhere else. Recording it first means a
         // quit, crash, restart or exception during the animation can no longer destroy it.
-        UUID payoutId = plugin.getPayoutManager().escrow(winner, winAmount, game.getProvider());
+        UUID payoutId = plugin.getPayoutManager().escrow(winner, winAmount, game.getProvider(), EcoTrackerHook.PAYOUT);
 
         // The creator is usually offline, and OfflinePlayer#getPlayer is null then. This send
         // used to run unguarded and threw before the animation started, taking both stakes

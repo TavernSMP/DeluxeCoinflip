@@ -12,6 +12,7 @@ import net.zithium.deluxecoinflip.config.Messages;
 import net.zithium.deluxecoinflip.economy.EconomyManager;
 import net.zithium.deluxecoinflip.economy.provider.EconomyProvider;
 import net.zithium.deluxecoinflip.game.CoinflipGame;
+import net.zithium.deluxecoinflip.hook.EcoTrackerHook;
 import net.zithium.deluxecoinflip.hook.TableCoinflipHook;
 import net.zithium.deluxecoinflip.utility.ItemStackBuilder;
 import net.zithium.deluxecoinflip.utility.TextUtil;
@@ -145,7 +146,7 @@ public class GameBuilderGUI {
             Bukkit.getPluginManager().callEvent(createdEvent);
             if (createdEvent.isCancelled()) return;
 
-            provider.withdraw(player, game.getAmount());
+            provider.withdraw(player, game.getAmount(), EcoTrackerHook.STAKE);
             plugin.getGameManager().addCoinflipGame(player.getUniqueId(), game.clone());
 
             String amountFormatted = NumberFormat.getNumberInstance(Locale.US).format(game.getAmount());

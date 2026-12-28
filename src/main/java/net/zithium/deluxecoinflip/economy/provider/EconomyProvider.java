@@ -5,6 +5,7 @@
 
 package net.zithium.deluxecoinflip.economy.provider;
 
+import net.zithium.deluxecoinflip.hook.EcoTrackerHook;
 import org.bukkit.OfflinePlayer;
 
 public abstract class EconomyProvider {
@@ -21,9 +22,36 @@ public abstract class EconomyProvider {
 
     public abstract double getBalance(OfflinePlayer player);
 
-    public abstract void withdraw(OfflinePlayer player, double amount);
+    /** @return whether the economy took the money */
+    public abstract boolean withdraw(OfflinePlayer player, double amount);
 
-    public abstract void deposit(OfflinePlayer player, double amount);
+    /** @return whether the economy paid the money */
+    public abstract boolean deposit(OfflinePlayer player, double amount);
+
+    /** The name TavernEcoTracker has for this currency, or null when it does not follow it. */
+    public String getTrackerCurrency() {
+        return null;
+    }
+
+    /** Takes money and tells the tracker what for. */
+    public boolean withdraw(OfflinePlayer player, double amount, String label) {
+        EcoTrackerHook.record(player.getUniqueId(), getTrackerCurrency(), -amount, label);
+        boolean done = withdraw(player, amount);
+        if (!done) {
+            EcoTrackerHook.clearLabel(player.getUniqueId(), getTrackerCurrency());
+        }
+        return done;
+    }
+
+    /** Pays money and tells the tracker what for. */
+    public boolean deposit(OfflinePlayer player, double amount, String label) {
+        EcoTrackerHook.record(player.getUniqueId(), getTrackerCurrency(), amount, label);
+        boolean done = deposit(player, amount);
+        if (!done) {
+            EcoTrackerHook.clearLabel(player.getUniqueId(), getTrackerCurrency());
+        }
+        return done;
+    }
 
     public String getIdentifier() {
         return identifier;

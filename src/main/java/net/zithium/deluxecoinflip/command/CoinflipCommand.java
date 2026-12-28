@@ -15,6 +15,7 @@ import net.zithium.deluxecoinflip.economy.EconomyManager;
 import net.zithium.deluxecoinflip.economy.provider.EconomyProvider;
 import net.zithium.deluxecoinflip.game.CoinflipGame;
 import net.zithium.deluxecoinflip.game.GameManager;
+import net.zithium.deluxecoinflip.hook.EcoTrackerHook;
 import net.zithium.deluxecoinflip.hook.TableCoinflipHook;
 import net.zithium.deluxecoinflip.utility.TextUtil;
 import org.bukkit.Bukkit;
@@ -105,7 +106,7 @@ public class CoinflipCommand extends BaseCommand {
         if (gameManager.getCoinflipGames().containsKey(uuid)) {
             final CoinflipGame game = gameManager.getCoinflipGames().get(uuid);
 
-            plugin.getPayoutManager().pay(player, game.getAmount(), game.getProvider());
+            plugin.getPayoutManager().pay(player, game.getAmount(), game.getProvider(), EcoTrackerHook.REFUND);
             gameManager.removeCoinflipGame(uuid);
             Messages.DELETED_GAME.send(player);
 
@@ -177,7 +178,7 @@ public class CoinflipCommand extends BaseCommand {
             Bukkit.getPluginManager().callEvent(event);
             if (event.isCancelled()) return;
 
-            provider.withdraw(player, amount);
+            provider.withdraw(player, amount, EcoTrackerHook.STAKE);
             gameManager.addCoinflipGame(player.getUniqueId(), coinflipGame);
 
             if (config.getBoolean("settings.broadcast-coinflip-creation")) {

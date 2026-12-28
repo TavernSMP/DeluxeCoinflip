@@ -14,6 +14,7 @@ import net.zithium.deluxecoinflip.config.Messages;
 import net.zithium.deluxecoinflip.economy.EconomyManager;
 import net.zithium.deluxecoinflip.game.CoinflipGame;
 import net.zithium.deluxecoinflip.game.GameManager;
+import net.zithium.deluxecoinflip.hook.EcoTrackerHook;
 import net.zithium.deluxecoinflip.hook.TableCoinflipHook;
 import net.zithium.deluxecoinflip.storage.PlayerData;
 import net.zithium.deluxecoinflip.utility.ItemStackBuilder;
@@ -194,7 +195,7 @@ public class GamesGUI {
                         return;
                     }
 
-                    economyManager.getEconomyProvider(game.getProvider()).withdraw(player, game.getAmount());
+                    economyManager.getEconomyProvider(game.getProvider()).withdraw(player, game.getAmount(), EcoTrackerHook.STAKE);
                     plugin.getGameManager().removeCoinflipGame(playerFromID.getUniqueId());
 
                     event.getWhoClicked().closeInventory();
