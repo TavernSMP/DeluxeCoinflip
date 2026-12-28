@@ -189,7 +189,8 @@ public class SQLiteHandler implements StorageHandler {
 
     @Override
     public synchronized void dropGamesTable() {
-        String sql = "DROP TABLE IF EXISTS games;";
+        // Only the rows: the table is created once at the start, and without it nothing opened later would be stored
+        String sql = "DELETE FROM games;";
         try (Connection tableConnection = getConnection();
              PreparedStatement preparedStatement = tableConnection.prepareStatement(sql)) {
             preparedStatement.execute();
