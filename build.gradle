@@ -8,6 +8,9 @@ version = '2.7.14'
 description = 'DeluxeCoinflip'
 
 repositories {
+    mavenLocal {
+        content { includeGroup 'com.tavernmc' }
+    }
     mavenCentral()
     maven { url = uri('https://repo.papermc.io/repository/maven-public/') }
     maven { url = uri('https://ci.ender.zone/plugin/repository/everything/') }
@@ -24,6 +27,9 @@ dependencies {
     implementation 'dev.triumphteam:triumph-gui:3.1.10'
 
     compileOnly 'io.papermc.paper:paper-api:26.3.build.220-stable'
+
+    // The drawn menu. TavernMenus runs on the server; without it the chest menus open.
+    compileOnly('com.tavernmc:TavernMenus:0.1.0') { transitive = false }
 
     compileOnly 'me.clip:placeholderapi:2.11.6'
     compileOnly 'com.mojang:authlib:1.5.21'

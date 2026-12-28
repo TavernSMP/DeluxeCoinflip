@@ -8,24 +8,17 @@ package net.zithium.deluxecoinflip.command;
 import co.aikar.commands.BaseCommand;
 import co.aikar.commands.annotation.*;
 import net.zithium.deluxecoinflip.DeluxeCoinflipPlugin;
-import net.zithium.deluxecoinflip.api.events.CoinflipCreatedEvent;
-import net.zithium.deluxecoinflip.config.ConfigType;
 import net.zithium.deluxecoinflip.config.Messages;
 import net.zithium.deluxecoinflip.economy.EconomyManager;
 import net.zithium.deluxecoinflip.economy.provider.EconomyProvider;
-import net.zithium.deluxecoinflip.game.CoinflipGame;
-import net.zithium.deluxecoinflip.game.GameManager;
-import net.zithium.deluxecoinflip.hook.EcoTrackerHook;
 import net.zithium.deluxecoinflip.hook.TableCoinflipHook;
 import net.zithium.deluxecoinflip.utility.TextUtil;
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
-import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.entity.Player;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.UUID;
 import java.util.stream.Collectors;
 
 @CommandAlias("coinflip|cf")
@@ -34,12 +27,10 @@ public class CoinflipCommand extends BaseCommand {
 
     private final DeluxeCoinflipPlugin plugin;
     private final EconomyManager economyManager;
-    private final GameManager gameManager;
 
     public CoinflipCommand(final DeluxeCoinflipPlugin plugin) {
         this.plugin = plugin;
         this.economyManager = plugin.getEconomyManager();
-        this.gameManager = plugin.getGameManager();
     }
 
     @Default
@@ -101,18 +92,7 @@ public class CoinflipCommand extends BaseCommand {
             return;
         }
 
-        Player player = (Player) sender;
-        UUID uuid = player.getUniqueId();
-        if (gameManager.getCoinflipGames().containsKey(uuid)) {
-            final CoinflipGame game = gameManager.getCoinflipGames().get(uuid);
-
-            plugin.getPayoutManager().pay(player, game.getAmount(), game.getProvider(), EcoTrackerHook.REFUND);
-            gameManager.removeCoinflipGame(uuid);
-            Messages.DELETED_GAME.send(player);
-
-        } else {
-            Messages.GAME_NOT_FOUND.send(player);
-        }
+        plugin.getCoinflipActions().cancel((Player) sender);
     }
 
     @Subcommand("create|new")
@@ -127,68 +107,19 @@ public class CoinflipCommand extends BaseCommand {
             return;
         }
 
-        if (gameManager.getCoinflipGames().containsKey(player.getUniqueId())) {
-            Messages.GAME_ACTIVE.send(player);
-            return;
-        }
-
-        final FileConfiguration config = plugin.getConfigHandler(ConfigType.CONFIG).getConfig();
-
-        if (amount > config.getLong("settings.maximum-bet")) {
-            Messages.CREATE_MAXIMUM_AMOUNT.send(player, "{MAX_BET}", TextUtil.numberFormat(config.getLong("settings.maximum-bet")));
-            return;
-        }
-
-        if (amount < config.getLong("settings.minimum-bet")) {
-            Messages.CREATE_MINIMUM_AMOUNT.send(player, "{MIN_BET}", TextUtil.numberFormat(config.getLong("settings.minimum-bet")));
-            return;
-        }
-
         final List<EconomyProvider> providers = new ArrayList<>(economyManager.getEconomyProviders().values());
         if (providers.isEmpty()) {
             player.sendMessage(TextUtil.color("&cThere are no economy providers found or not enabled in the configuration. Please contact an administrator."));
             return;
         }
 
-        EconomyProvider provider = null;
-        if (currencyProvider == null) {
-            if (providers.size() == 1) {
-                provider = providers.get(0);
-            } else {
-                String defaultProvider = config.getString("settings.providers.default_provider");
-                if (defaultProvider != null && !defaultProvider.isEmpty()) {
-                    provider = economyManager.getEconomyProviders().get(defaultProvider);
-                }
-            }
-        } else {
-            provider = getProviderByName(currencyProvider);
-        }
-
+        final EconomyProvider provider = currencyProvider == null ? plugin.getCoinflipActions().defaultProvider() : getProviderByName(currencyProvider);
         if (provider == null) {
             Messages.INVALID_CURRENCY.send(player, "{CURRENCY_TYPES}", economyManager.getEconomyProviders().values().stream().map(p -> p.getDisplayName().toLowerCase()).collect(Collectors.joining(", ")));
             return;
         }
 
-        if (amount <= provider.getBalance(player)) {
-            if (!TableCoinflipHook.checkMoneyStake(player, amount)) return;
-
-            CoinflipGame coinflipGame = new CoinflipGame(player.getUniqueId(), provider.getIdentifier().toUpperCase(), amount);
-
-            final CoinflipCreatedEvent event = new CoinflipCreatedEvent(player, coinflipGame);
-            Bukkit.getPluginManager().callEvent(event);
-            if (event.isCancelled()) return;
-
-            provider.withdraw(player, amount, EcoTrackerHook.STAKE);
-            gameManager.addCoinflipGame(player.getUniqueId(), coinflipGame);
-
-            if (config.getBoolean("settings.broadcast-coinflip-creation")) {
-                Messages.COINFLIP_CREATED_BROADCAST.broadcast("{PLAYER}", player.getName(), "{CURRENCY}", provider.getDisplayName(), "{AMOUNT}", TextUtil.numberFormat(amount));
-            }
-
-            Messages.CREATED_GAME.send(player, "{CURRENCY}", provider.getDisplayName(), "{AMOUNT}", TextUtil.numberFormat(amount));
-        } else {
-            Messages.INSUFFICIENT_FUNDS.send(player);
-        }
+        plugin.getCoinflipActions().create(player, amount, provider);
     }
 
     private EconomyProvider getProviderByName(String name) {

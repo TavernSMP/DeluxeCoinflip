@@ -188,7 +188,7 @@ public class SQLiteHandler implements StorageHandler {
     }
 
     @Override
-    public synchronized void dropGamesTable() {
+    public synchronized void clearGames() {
         // Only the rows: the table is created once at the start, and without it nothing opened later would be stored
         String sql = "DELETE FROM games;";
         try (Connection tableConnection = getConnection();

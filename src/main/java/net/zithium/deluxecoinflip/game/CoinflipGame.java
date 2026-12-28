@@ -28,6 +28,8 @@ public class CoinflipGame {
         this.provider = provider;
         this.amount = amount;
         this.cachedHead = new ItemStack(Material.PLAYER_HEAD);
+        // Whoever opens one is online, so the menu can list it before the head is loaded
+        this.player = Bukkit.getPlayer(uuid);
 
         Bukkit.getScheduler().runTaskAsynchronously(JavaPlugin.getProvidingPlugin(DeluxeCoinflipPlugin.class), () -> {
             this.player = Bukkit.getOfflinePlayer(uuid);

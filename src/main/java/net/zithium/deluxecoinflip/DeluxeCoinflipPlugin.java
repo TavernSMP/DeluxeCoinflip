@@ -15,7 +15,9 @@ import net.zithium.deluxecoinflip.config.ConfigType;
 import net.zithium.deluxecoinflip.config.Messages;
 import net.zithium.deluxecoinflip.economy.EconomyManager;
 import net.zithium.deluxecoinflip.economy.provider.EconomyProvider;
+import net.zithium.deluxecoinflip.game.CoinflipActions;
 import net.zithium.deluxecoinflip.game.CoinflipGame;
+import net.zithium.deluxecoinflip.screen.CoinflipScreens;
 import net.zithium.deluxecoinflip.game.GameManager;
 import net.zithium.deluxecoinflip.hook.EcoTrackerHook;
 import net.zithium.deluxecoinflip.hook.PlaceholderAPIHook;
@@ -42,6 +44,9 @@ public class DeluxeCoinflipPlugin extends JavaPlugin implements DeluxeCoinflipAP
     private InventoryManager inventoryManager;
     private EconomyManager economyManager;
     private PayoutManager payoutManager;
+    private CoinflipActions coinflipActions;
+    /** The menu TavernMenus draws, or null without TavernMenus. */
+    private CoinflipScreens coinflipScreens;
 
     private Cache<UUID, CoinflipGame> listenerCache;
 
@@ -69,6 +74,10 @@ public class DeluxeCoinflipPlugin extends JavaPlugin implements DeluxeCoinflipAP
         // Depends on the economy manager; must exist before any listener or command can owe money.
         payoutManager = new PayoutManager(this);
         gameManager = new GameManager(this);
+        coinflipActions = new CoinflipActions(this);
+        if (Bukkit.getPluginManager().getPlugin("TavernMenus") != null) {
+            coinflipScreens = new CoinflipScreens(this);
+        }
 
         inventoryManager = new InventoryManager();
         inventoryManager.load(this);
@@ -116,7 +125,7 @@ public class DeluxeCoinflipPlugin extends JavaPlugin implements DeluxeCoinflipAP
 
         orphaned.forEach((uuid, game) ->
                 payoutManager.escrow(Bukkit.getOfflinePlayer(uuid), game.getAmount(), game.getProvider(), EcoTrackerHook.REFUND));
-        storageManager.getStorageHandler().dropGamesTable();
+        storageManager.getStorageHandler().clearGames();
 
         getLogger().info("Refunded " + orphaned.size()
                 + " coinflip game(s) that were still open when the server last stopped.");
@@ -135,6 +144,9 @@ public class DeluxeCoinflipPlugin extends JavaPlugin implements DeluxeCoinflipAP
 
         inventoryManager.load(this);
         economyManager.onEnable();
+        if (coinflipScreens != null) {
+            coinflipScreens.reload();
+        }
     }
 
     // Method to register a configuration file
@@ -194,6 +206,14 @@ public class DeluxeCoinflipPlugin extends JavaPlugin implements DeluxeCoinflipAP
 
     public PayoutManager getPayoutManager() {
         return payoutManager;
+    }
+
+    public CoinflipActions getCoinflipActions() {
+        return coinflipActions;
+    }
+
+    public CoinflipScreens getCoinflipScreens() {
+        return coinflipScreens;
     }
 
     public Cache<UUID, CoinflipGame> getListenerCache() {
