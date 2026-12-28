@@ -14,7 +14,8 @@ import java.util.UUID;
  * @param player    who the money belongs to
  * @param amount    how much is owed
  * @param provider  economy provider identifier the amount belongs to
+ * @param label     what the money is for, as TavernEcoTracker names it
  * @param createdAt epoch millis, for diagnostics only
  */
-public record PendingPayout(UUID id, UUID player, double amount, String provider, long createdAt) {
+public record PendingPayout(UUID id, UUID player, double amount, String provider, String label, long createdAt) {
 }

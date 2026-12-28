@@ -1,0 +1,83 @@
+# The words of the coinflip menu TavernMenus draws. Without TavernMenus the chest menu of config.yml opens.
+# {0} is filled in by the plugin. /coinflip reload reads this file.
+
+# The command Back runs when the player did not come from another menu.
+back-command: menu
+
+title: "Coinflip"
+view: "view"
+money: "${0}"
+loss: "-${0}"
+
+yours: "Your Coinflips"
+stats:
+  wins: "Wins"
+  losses: "Losses"
+  rate: "Win rate"
+  profit: "Profit"
+  bet: "Bet in all"
+
+open: "Open Coinflips"
+count: "{0} open"
+count-one: "1 open"
+empty: "Nobody has an open coinflip right now."
+bets: "Bets {0}."
+
+own: "Your coinflip"
+bet: "Bet"
+tax: "Tax"
+prize: "Winner gets"
+balance: "You have"
+note: "Both of you have the same chance to win."
+own-note: "It stays open until someone plays against you."
+play: "Play"
+play-for: "Play for {0}"
+play-lines:
+  - "Takes the bet from you and flips the coin."
+take-back: "Take Back"
+take-back-lines:
+  - "Closes your coinflip and returns the bet."
+refuse-funds: "You need {0} more."
+
+create: "New Coinflip"
+create-lines:
+  - "Bet money and wait for someone to play."
+refuse-own: "You already have an open coinflip."
+refuse-least: "You need at least {0}."
+refresh: "Refresh"
+refresh-lines:
+  - "Loads the newest coinflips."
+items: "Flip Items"
+items-lines:
+  - "Flip for items against a player you choose."
+  - "You both put items on the table first."
+# The command that starts a coinflip for items.
+items-command: "itemcf {0}"
+
+forms:
+  cancel: "Cancel"
+  bet:
+    title: "New Coinflip"
+    label: "Bet"
+    lines:
+      - "Between {0} and {1}. You have {2}."
+    send: "Open Coinflip"
+  # Shown above the field again when the bet was not taken.
+  wrong: "{0} is not a number."
+  too-little: "The smallest bet is {0}."
+  too-much: "The highest bet is {0}."
+  no-funds: "You do not have {0}."
+  items:
+    title: "Flip Items"
+    label: "Player"
+    lines:
+      - "Who do you want to flip against?"
+    send: "Ask Them"
+
+about:
+  - "Two players bet the same amount and the coin decides who gets both bets."
+  - ""
+  - "Open a coinflip of your own, or pick one from the list and play against"
+  - "it. Your bet is taken when you open or play a coinflip."
+  - ""
+  - "You can take your own coinflip back as long as nobody played against it."

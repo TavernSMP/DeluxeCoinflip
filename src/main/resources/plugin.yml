@@ -8,6 +8,7 @@ softdepend:
   - PlaceholderAPI
   - Vault
   - EssentialsX
+  - TavernMenus
 
 permissions:
   coinflip.admin:

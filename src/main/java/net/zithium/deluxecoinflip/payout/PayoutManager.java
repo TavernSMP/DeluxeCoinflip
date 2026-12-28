@@ -8,6 +8,7 @@ package net.zithium.deluxecoinflip.payout;
 import net.zithium.deluxecoinflip.DeluxeCoinflipPlugin;
 import net.zithium.deluxecoinflip.economy.EconomyManager;
 import net.zithium.deluxecoinflip.economy.provider.EconomyProvider;
+import net.zithium.deluxecoinflip.hook.EcoTrackerHook;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.configuration.ConfigurationSection;
@@ -87,7 +88,11 @@ public class PayoutManager {
                     plugin.getLogger().warning("Discarding malformed pending payout " + rawId);
                     continue;
                 }
-                payouts.put(id, new PendingPayout(id, player, amount, provider, section.getLong("created-at")));
+                String label = section.getString("label");
+                if (label == null || label.isBlank()) {
+                    label = EcoTrackerHook.PAYOUT;
+                }
+                payouts.put(id, new PendingPayout(id, player, amount, provider, label, section.getLong("created-at")));
             } catch (IllegalArgumentException ex) {
                 plugin.getLogger().warning("Discarding unreadable pending payout " + rawId);
             }
@@ -110,6 +115,7 @@ public class PayoutManager {
             config.set(base + ".uuid", payout.player().toString());
             config.set(base + ".amount", payout.amount());
             config.set(base + ".provider", payout.provider());
+            config.set(base + ".label", payout.label());
             config.set(base + ".created-at", payout.createdAt());
         }
 
@@ -128,13 +134,13 @@ public class PayoutManager {
      *
      * @return the payout id, for a later {@link #settle(UUID)}
      */
-    public synchronized UUID escrow(OfflinePlayer target, double amount, String provider) {
+    public synchronized UUID escrow(OfflinePlayer target, double amount, String provider, String label) {
         UUID id = UUID.randomUUID();
         if (amount <= 0) {
             return id;
         }
 
-        payouts.put(id, new PendingPayout(id, target.getUniqueId(), amount, provider, System.currentTimeMillis()));
+        payouts.put(id, new PendingPayout(id, target.getUniqueId(), amount, provider, label, System.currentTimeMillis()));
         save();
         return id;
     }
@@ -166,7 +172,7 @@ public class PayoutManager {
     /**
      * Pays immediately when that is safe, and records the debt when it is not.
      */
-    public void pay(OfflinePlayer target, double amount, String provider) {
+    public void pay(OfflinePlayer target, double amount, String provider, String label) {
         if (amount <= 0) {
             return;
         }
@@ -175,11 +181,11 @@ public class PayoutManager {
         if (online != null) {
             EconomyProvider economyProvider = economyManager.getEconomyProvider(provider);
             if (economyProvider != null) {
-                economyProvider.deposit(online, amount);
+                economyProvider.deposit(online, amount, label);
                 return;
             }
         }
-        escrow(target, amount, provider);
+        escrow(target, amount, provider, label);
     }
 
     /** Pays everything owed to a player who is online and loaded. */
@@ -237,7 +243,7 @@ public class PayoutManager {
             }
             return;
         }
-        provider.deposit(Bukkit.getOfflinePlayer(payout.player()), payout.amount());
+        provider.deposit(Bukkit.getOfflinePlayer(payout.player()), payout.amount(), payout.label());
     }
 
     public synchronized int pendingCount() {

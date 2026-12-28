@@ -35,7 +35,7 @@ public interface StorageHandler {
 
     void deleteCoinfip(final UUID uuid);
 
-    void dropGamesTable();
+    void clearGames();
 
     Map<UUID, CoinflipGame> getGames();
 

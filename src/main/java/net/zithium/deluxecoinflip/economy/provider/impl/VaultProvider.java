@@ -8,6 +8,8 @@ package net.zithium.deluxecoinflip.economy.provider.impl;
 import net.zithium.deluxecoinflip.DeluxeCoinflipPlugin;
 import net.zithium.deluxecoinflip.economy.provider.EconomyProvider;
 import net.milkbowl.vault.economy.Economy;
+import net.milkbowl.vault.economy.EconomyResponse;
+import net.zithium.deluxecoinflip.hook.EcoTrackerHook;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.plugin.RegisteredServiceProvider;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -34,12 +36,19 @@ public class VaultProvider extends EconomyProvider {
     }
 
     @Override
-    public void withdraw(OfflinePlayer player, double amount) {
-        economy.withdrawPlayer(player, amount);
+    public boolean withdraw(OfflinePlayer player, double amount) {
+        EconomyResponse response = economy.withdrawPlayer(player, amount);
+        return response == null || response.transactionSuccess();
     }
 
     @Override
-    public void deposit(OfflinePlayer player, double amount) {
-        economy.depositPlayer(player, amount);
+    public boolean deposit(OfflinePlayer player, double amount) {
+        EconomyResponse response = economy.depositPlayer(player, amount);
+        return response == null || response.transactionSuccess();
+    }
+
+    @Override
+    public String getTrackerCurrency() {
+        return EcoTrackerHook.MONEY;
     }
 }

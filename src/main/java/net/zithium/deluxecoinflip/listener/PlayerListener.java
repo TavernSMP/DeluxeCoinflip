@@ -3,6 +3,7 @@ package net.zithium.deluxecoinflip.listener;
 import net.zithium.deluxecoinflip.DeluxeCoinflipPlugin;
 import net.zithium.deluxecoinflip.game.CoinflipGame;
 import net.zithium.deluxecoinflip.game.GameManager;
+import net.zithium.deluxecoinflip.hook.EcoTrackerHook;
 import net.zithium.deluxecoinflip.payout.PayoutManager;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -48,7 +49,7 @@ public class PlayerListener implements Listener {
 
         CoinflipGame coinflipGame = gameManager.getCoinflipGames().get(uuid);
         if (coinflipGame != null) {
-            payoutManager.escrow(player, coinflipGame.getAmount(), coinflipGame.getProvider());
+            payoutManager.escrow(player, coinflipGame.getAmount(), coinflipGame.getProvider(), EcoTrackerHook.REFUND);
             gameManager.removeCoinflipGame(uuid);
         }
     }

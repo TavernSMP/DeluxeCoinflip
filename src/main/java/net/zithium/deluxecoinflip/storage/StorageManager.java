@@ -134,6 +134,6 @@ public class StorageManager {
     }
 
     public void dropGames() {
-        storageHandler.dropGamesTable();
+        storageHandler.clearGames();
     }
 }
